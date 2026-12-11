@@ -1,5 +1,7 @@
 # Livox ROS Driver 2
 
+The `main` branch follows the official Livox `master` and includes upstream pull requests I use in my day-to-day work. See [the official Livox branch](https://github.com/Livox-SDK/livox_ros_driver2/tree/master) and [7. Merged PRs](#7-merged-prs).
+
 Livox ROS Driver 2 is the 2nd-generation driver package used to connect LiDAR products produced by Livox, applicable for ROS (noetic recommended) and ROS2 (foxy or humble recommended).
 
   **Note :**
@@ -61,30 +63,12 @@ git clone https://github.com/Livox-SDK/livox_ros_driver2.git ws_livox/src/livox_
 
 ### 2.3 Build the Livox ROS Driver 2:
 
-#### For ROS (take Noetic as an example):
-```shell
-source /opt/ros/noetic/setup.sh
-./build.sh ROS1
+```bash
+rosdep install --from-paths src --ignore-src -y
+colcon build --symlink-install
 ```
 
-#### For ROS2 Foxy:
-```shell
-source /opt/ros/foxy/setup.sh
-./build.sh ROS2
-```
-
-#### For ROS2 Humble:
-```shell
-source /opt/ros/humble/setup.sh
-./build.sh humble
-```
-
-#### For ROS2 Jazzy:
-
-```shell
-source /opt/ros/jazzy/setup.sh
-./build.sh jazzy
-```
+For ROS 2 Jazzy, run `source /opt/ros/jazzy/setup.bash` before the build commands above.
 
 ### 2.4 Run Livox ROS Driver 2:
 
@@ -607,3 +591,7 @@ Please add '/usr/local/lib' to the env LD_LIBRARY_PATH.
   export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:/usr/local/lib
   source ~/.bashrc
   ```
+
+## 7. Merged PRs
+
+- [#46](https://github.com/Livox-SDK/livox_ros_driver2/pull/46): Unifies the ROS 1 and ROS 2 package manifests and removes `build.sh`. The build uses the ROS environment to select the appropriate configuration.
