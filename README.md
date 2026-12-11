@@ -598,3 +598,4 @@ Please add '/usr/local/lib' to the env LD_LIBRARY_PATH.
 - [#51](https://github.com/Livox-SDK/livox_ros_driver2/pull/51): Removes the unused Boost lookup and linkage from the driver build.
 - [#69](https://github.com/Livox-SDK/livox_ros_driver2/pull/69): Corrects the time interval between LiDAR points by dividing the packet time span by the number of gaps between points.
 - [#219](https://github.com/Livox-SDK/livox_ros_driver2/pull/219): Lets CMake find the Livox-SDK2 shared library by name without hardcoding the platform-specific extension.
+- [#245](https://github.com/Livox-SDK/livox_ros_driver2/pull/245): Adds an explicit CMake lookup for pcl_conversions in ROS 2 builds.
