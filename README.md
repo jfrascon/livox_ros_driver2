@@ -1,6 +1,6 @@
 # Livox ROS Driver 2
 
-The `main` branch follows the official Livox `master` and includes upstream pull requests I use in my day-to-day work. See [the official Livox branch](https://github.com/Livox-SDK/livox_ros_driver2/tree/master) and [7. Merged PRs](#7-merged-prs).
+I use `develop` for my own projects. It includes `main`, my version of Livox's `master` with pull requests that Livox hasn't merged and that I think belong in the driver. I also merge development features here so I can try them, keep using them, or drop them later.
 
 Livox ROS Driver 2 is the 2nd-generation driver package used to connect LiDAR products produced by Livox, applicable for ROS (noetic recommended) and ROS2 (foxy or humble recommended).
 
@@ -186,6 +186,16 @@ uint8   line            # laser number in lidar
 &ensp;&ensp;&ensp;&ensp;Please refer to the pcl :: PointXYZI data structure in the point_types.hpp file of the PCL library.
 
 ## 4. LiDAR config
+
+### Per-device message frames
+
+Each entry in `lidar_configs` can set `lidar_frame_id` for point cloud messages and `imu_frame_id` for IMU messages. Both fields are optional strings. If provided, they must contain at least one non-whitespace character and are used as written. An empty, whitespace-only, or non-string value prevents startup. When a field is omitted, the driver generates its value from the device IP in dotted decimal notation, replacing periods with underscores. For `192.168.1.12`, the defaults are `livox_lidar_192_168_1_12_frame` and `livox_imu_192_168_1_12_frame`.
+
+Set `lidar_frame_id` to the frame in which the published points are expressed, including any transformation applied through `extrinsic_parameter`. Set `imu_frame_id` to the physical IMU frame. The driver labels the messages and leaves the IMU measurement axes unchanged. Define the transforms between these frames in your robot description or TF configuration.
+
+To migrate from the ROS `frame_id` parameter, remove it from your launch file or command line and set `lidar_frame_id` in the relevant JSON entries. The single-LiDAR examples use `livox_lidar_frame` for the cloud and `livox_imu_frame` for the IMU. The bundled RViz fixed frame matches the cloud frame. The mixed configuration uses separate frames for the two devices. To visualize both clouds in RViz, publish the transforms between the sensor frames and select a fixed frame connected to both.
+
+Giving two clouds the same frame ID does not align their points. For example, if the second LiDAR's `extrinsic_parameter` expresses its points in the first LiDAR's optical frame, set the second LiDAR's `lidar_frame_id` to `livox_1_lidar_frame`, the same name used by the first LiDAR. Its IMU can keep `livox_2_imu_frame`.
 
 LiDAR Configurations (such as ip, port, data type... etc.) can be set via a json-style config file. Config files for single HAP, Mid360, Mid360s, Avia2 and mixed-LiDARs are in the "config" folder. The parameter naming *'user_config_path'* in launch files indicates such json file path.
 
@@ -477,7 +487,6 @@ For more infomation about the HAP config, please refer to:
     <arg name="rviz_enable" default="true"/>
     <arg name="rosbag_enable" default="false"/>
     <arg name="cmdline_arg" default="$(arg bd_list)"/>
-    <arg name="msg_frame_id" default="livox_frame"/>
     <arg name="lidar_bag" default="true"/>
     <arg name="imu_bag" default="true"/>
     <!--user configure parameters for ros end--> 
@@ -490,7 +499,6 @@ For more infomation about the HAP config, please refer to:
     <param name="cmdline_str" type="string" value="$(arg bd_list)"/>
     <param name="cmdline_file_path" type="string" value="$(arg lvx_file_path)"/>
     <param name="user_config_path" type="string" value="$(find livox_ros_driver2)/config/MID360_config1.json"/> # Mid360 MID360_config1 name
-    <param name="frame_id" type="string" value="$(arg msg_frame_id)"/>
     <param name="enable_lidar_bag" type="bool" value="$(arg lidar_bag)"/>
     <param name="enable_imu_bag" type="bool" value="$(arg imu_bag)"/>
 
@@ -524,7 +532,6 @@ For more infomation about the HAP config, please refer to:
     <arg name="rviz_enable" default="true"/>
     <arg name="rosbag_enable" default="false"/>
     <arg name="cmdline_arg" default="$(arg bd_list)"/>
-    <arg name="msg_frame_id" default="livox_frame"/>
     <arg name="lidar_bag" default="true"/>
     <arg name="imu_bag" default="true"/>
     <!--user configure parameters for ros end--> 
@@ -537,7 +544,6 @@ For more infomation about the HAP config, please refer to:
     <param name="cmdline_str" type="string" value="$(arg bd_list)"/>
     <param name="cmdline_file_path" type="string" value="$(arg lvx_file_path)"/>
     <param name="user_config_path" type="string" value="$(find livox_ros_driver2)/config/MID360_config2.json"/> # Mid360 MID360_config2 name
-    <param name="frame_id" type="string" value="$(arg msg_frame_id)"/>
     <param name="enable_lidar_bag" type="bool" value="$(arg lidar_bag)"/>
     <param name="enable_imu_bag" type="bool" value="$(arg imu_bag)"/>
 
@@ -572,7 +578,7 @@ For more infomation about the HAP config, please refer to:
 
 ### 6.1 launch with "livox_lidar_rviz_HAP.launch" but no point cloud display on the grid?
 
-Please check the "Global Options - Fixed Frame" field in the RViz "Display" pannel. Set the field value to "livox_frame" and check the "PointCloud2" option in the pannel.
+In the RViz Displays panel, set Global Options > Fixed Frame to `livox_lidar_frame` for the single-LiDAR examples and enable the PointCloud2 display.
 
 ### 6.2 launch with command "ros2 launch livox_lidar_rviz_HAP_launch.py" but cannot open shared object file "liblivox_sdk_shared.so" ?
 
